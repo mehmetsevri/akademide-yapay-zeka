@@ -670,3 +670,213 @@ body.kilitli > *:not(.kapi) { display: none !important; }
 .kapi .kapi-hata {
   margin: 1rem 0 0; color: #F0A8B0; font-size: 1rem;
 }
+
+/* =========================================================== sabit sahne
+   Slayt 1920×1080 piksellik sabit bir tuvalde kurulur ve ekrana
+   `transform: scale()` ile oturur.
+
+   Neden: akışkan (vw/clamp) ölçülerde düzen her projeksiyon oranında
+   yeniden akıyor, bir kez hizalanan şey başka bir perdede kayıyordu.
+   Sabit tuvalde bir kez doğru olan her yerde doğru kalır. Gömülü
+   SVG'ler de zaten 1920×1080 çizildiği için ölçek hesabı kalmıyor.
+
+   Eski akışkan kurallar aşağıdaki bloklarla eziliyor; bu dosyanın
+   üstündeki tanımlar olduğu gibi duruyor ki eski slayt türleri
+   çalışmaya devam etsin. */
+#sahne-kutu {
+  position: fixed; inset: 0;
+  overflow: hidden;
+}
+/* Ortalama ızgarayla değil mutlak konumla yapılıyor: ızgarada öğe
+   kapsayıcıdan büyük olunca taşma tek yöne itiliyor ve tuval
+   kayıyor. translate(-50%,-50%) her ölçekte tam ortada tutar.
+   Sıra önemli: önce taşı, sonra ölçekle. */
+#sunum {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 1920px; height: 1080px;
+  transform: translate(-50%, -50%) scale(var(--olcek, 1));
+  transform-origin: center center;
+}
+.slayt { width: 1920px; height: 1080px; padding: 60px 96px 76px; }
+
+/* Tipografi sabit piksele döner. Önceki clamp() değerleri 1920 px
+   genişlikteki karşılıklarıyla eşlenmiştir. */
+:root {
+  --t1: 70px;   /* kapak başlığı */
+  --t2: 46px;   /* slayt başlığı */
+  --t3: 32px;   /* gövde */
+  --t4: 25px;   /* ikincil */
+  --t5: 19px;   /* küçük */
+}
+
+/* ------------------------------------------------------ görsel slaytı
+   Gömülü SVG tuvalin tamamını kaplar; başlık da SVG'nin içindedir,
+   bu yüzden slaytın kendi dolgusu kalkıyor. */
+.slayt.gorsel-slayt { padding: 0; }
+.slayt.gorsel-slayt.etkin { align-items: stretch; }
+.gorsel-slayt .sahne-ic { width: 1920px; height: 1080px; }
+.gorsel-slayt svg { display: block; width: 1920px; height: 1080px; }
+
+/* Telefon: sabit tuval ölçeklenerek sığar, kaydırma olmaz. */
+@media (max-width: 767px) {
+  #sahne-kutu { place-items: center; }
+}
+
+/* ========================================================== koyu kabuk
+   Sunumun gövdesi artık tam ekran SVG görsellerden oluşuyor ve bu
+   görsellerin çoğu koyu zeminli. Açık bir kabuk (kapak, üst şerit,
+   ızgara) aralarında parlak bir çerçeve gibi durur ve her geçişte
+   göz yeniden uyum sağlamak zorunda kalır. Kabuk da koyuya alınıyor.
+
+   Değişkenler yeniden tanımlanıyor; aşağıdaki kurallar yalnız
+   doğrudan renk veren yerleri düzeltiyor. */
+:root {
+  --zemin:          #0E1A2B;
+  --yuzey:          #16263C;
+  --yuzey-2:        #1E3450;
+  --cizgi:          #2A3F5C;
+  --metin:          #EEF3F8;
+  --metin-ikincil:  #B8C7D9;
+  --metin-soluk:    #7E91A8;
+  --lacivert:       #9BC8E6;   /* başlık rengi: koyuda açık olmalı */
+  --lacivert-acik:  #C3DEF2;
+}
+:root { --yuzey-2: #1E3450; }
+
+html, body { background: var(--zemin); color: var(--metin); }
+
+/* Üst şerit ve gezinme */
+.ust { background: var(--zemin); border-bottom-color: var(--cizgi); }
+.ust .marka, .ust .bolum-ad, .ust .sayac { color: var(--metin-ikincil); }
+.ust button { color: var(--metin-ikincil); }
+.ust button:hover { color: var(--metin); }
+
+.gezinme button {
+  background: var(--yuzey); color: var(--metin);
+  border-color: var(--cizgi);
+}
+.gezinme button:hover { background: var(--cizgi); }
+
+/* Kapak: koyu zeminde açık yazı */
+.slayt.kapak { background: var(--zemin); }
+.slayt.kapak h1 { color: var(--metin); }
+.slayt.kapak .ustbilgi { color: #7FB4D8; }
+.slayt.kapak .tanim { color: var(--metin-ikincil); }
+.kunye dt { color: var(--metin-soluk); }
+.kunye dd { color: var(--metin); }
+.kapak-motif { opacity: .22; }
+
+/* Bölüm ayracı */
+.slayt.bolum { background: var(--yuzey); }
+.slayt.bolum h2, .slayt.bolum .no { color: var(--metin); }
+.slayt.bolum .alt, .slayt.bolum .sure { color: var(--metin-ikincil); }
+
+/* Genel bakış ızgarası — kartların sınıfı .gb-oge, .gb-izgara button
+   değil; önceki yazım tutmuyordu. */
+.genel-bakis { background: rgba(14, 26, 43, .97); }
+.genel-bakis .gb-ust h2 { color: var(--metin); }
+.genel-bakis .gb-ust p { color: var(--metin-ikincil); }
+.gb-izgara .gb-oge {
+  background: var(--yuzey); border-color: var(--cizgi); color: var(--metin);
+}
+.gb-izgara .gb-oge:hover { border-color: #7FB4D8; background: var(--yuzey-2); }
+.gb-izgara .gb-oge .no { color: var(--metin-soluk); }
+
+/* Yardım penceresi */
+.yardim { background: rgba(14, 26, 43, .95); }
+.yardim .y-ic { background: var(--yuzey); color: var(--metin); }
+.yardim dt { color: #7FB4D8; }
+
+/* İlerleme çubuğu */
+.ilerleme { background: var(--cizgi); }
+.ilerleme .dolu { background: #7FB4D8; }
+
+/* Görsel slaytında kabuk görünmez; SVG tuvalin tamamını kaplıyor. */
+.slayt.gorsel-slayt { background: transparent; }
+
+/* Aşama vurgulama: seçili olmayan aşamalar söner, kaybolmaz.
+   Tamamen gizlemek haritanın bütünlüğünü bozar; konuşmacı
+   "buradayız" derken geri kalanın da görünmesi gerekiyor. */
+.gorsel-slayt svg .asama-sonuk {
+  opacity: .22;
+  transition: opacity .25s ease;
+}
+.gorsel-slayt svg [id^="asama-"] {
+  transition: opacity .25s ease;
+}
+
+/* ===================================================== gece / gündüz
+   Salonun ışığı sunumdan sunuma değişiyor: lambalar açıkken
+   projeksiyonun siyahı griye döner ve koyu zemin söner; karartılmış
+   salonda ise açık zemin gözü yorar. Konuşmacı ikisi arasında
+   geçebilmeli.
+
+   Görseller baskılanmış SVG'ler ve zeminleri karışık — 20'si koyu,
+   10'u açık. Her birinin ikinci bir sürümünü çizdirmek yerine
+   moda uymayanlar `invert` ile çevriliyor. `hue-rotate(180deg)`
+   renk tonunu geri döndürüyor; böylece kehribar kehribar,
+   turkuaz turkuaz kalıyor, yalnız açıklık tersine dönüyor.
+
+   Filtre SVG'ye değil SLAYDA uygulanıyor: slaydın zemini SVG'nin
+   zeminiyle eşitlendiği için rasterleştiricinin boyamadan bıraktığı
+   bant da aynı filtreden geçiyor ve görünmez kalıyor. */
+.slayt.gorsel-slayt {
+  transition: filter .18s ease;
+}
+
+/* Gece (varsayılan): açık zeminli görseller çevrilir. */
+body:not(.gunduz) .slayt.gorsel-slayt[data-zemin="acik"] {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* Gündüz: kabuk açılır, koyu zeminli görseller çevrilir. */
+body.gunduz .slayt.gorsel-slayt[data-zemin="koyu"] {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+body.gunduz {
+  --zemin:          #FCFCFB;
+  --yuzey:          #F3F5F7;
+  --yuzey-2:        #E8ECF0;
+  --cizgi:          #DCE1E6;
+  --metin:          #15191D;
+  --metin-ikincil:  #434B54;
+  --metin-soluk:    #737B85;
+  --lacivert:       #1F3A5F;
+  --lacivert-acik:  #35557F;
+  background: var(--zemin); color: var(--metin);
+}
+body.gunduz .ust { background: var(--zemin); }
+body.gunduz .ust .marka,
+body.gunduz .ust .bolum-ad,
+body.gunduz .ust .sayac,
+body.gunduz .ust button { color: var(--metin-ikincil); }
+body.gunduz .gezinme button {
+  background: #fff; color: var(--lacivert); border-color: var(--cizgi);
+}
+body.gunduz .slayt.kapak { background: var(--zemin); }
+body.gunduz .slayt.kapak h1 { color: var(--lacivert); }
+body.gunduz .slayt.kapak .ustbilgi { color: var(--turkuaz); }
+body.gunduz .slayt.kapak .tanim { color: var(--metin-ikincil); }
+body.gunduz .kunye dt { color: var(--metin-soluk); }
+body.gunduz .kunye dd { color: var(--metin); }
+body.gunduz .kapak-motif { opacity: .10; }
+body.gunduz .genel-bakis { background: rgba(252, 252, 251, .97); }
+body.gunduz .gb-izgara .gb-oge { background: #fff; color: var(--metin); }
+body.gunduz .yardim { background: rgba(252, 252, 251, .95); }
+body.gunduz .yardim .y-ic { background: #fff; color: var(--metin); }
+body.gunduz .ilerleme { background: var(--yuzey-2); }
+body.gunduz .ilerleme .dolu { background: var(--turkuaz); }
+
+/* Mod düğmesi */
+#modDugme { font-size: 1rem; }
+
+/* Fotoğraflar terslenmez. Filtre slaydın tamamına uygulandığı için
+   gömülü görüntüler de çevriliyordu — portre negatife dönüyordu.
+   Aynı filtre bir kez daha uygulanınca etki geri alınıyor: `invert`
+   kendi tersi, `hue-rotate(180deg)` iki kez uygulanınca tam tur. */
+body:not(.gunduz) .slayt.gorsel-slayt[data-zemin="acik"] image,
+body.gunduz .slayt.gorsel-slayt[data-zemin="koyu"] image {
+  filter: invert(1) hue-rotate(180deg);
+}

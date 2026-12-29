@@ -235,3 +235,135 @@
   slaytlar[0].classList.add("etkin");
   goster(adrestenOku());
 }());
+
+/* ======================================================== sabit sahne
+   1920×1080 tuvali pencereye sığdıran ölçek. Tuval sabit olduğu için
+   düzen her ekranda aynı; yalnız bütünün büyüklüğü değişiyor.
+
+   Üst şerit ve gezinme tuvalin dışında durur, bu yüzden ölçek
+   hesabında üst şeridin yüksekliği düşülür. Tam ekranda şerit
+   gizlenirse bütün alan tuvale kalır. */
+(function () {
+  var TUVAL_EN = 1920, TUVAL_BOY = 1080;
+  var kok = document.documentElement;
+
+  function olcekle() {
+    var ust = document.querySelector(".ust");
+    var ustBoy = (ust && getComputedStyle(ust).display !== "none")
+      ? ust.getBoundingClientRect().height : 0;
+    var en = window.innerWidth;
+    var boy = window.innerHeight - ustBoy;
+    var o = Math.min(en / TUVAL_EN, boy / TUVAL_BOY);
+    kok.style.setProperty("--olcek", o);
+    /* Tuval, üst şeridin altında kalan alanın ortasına oturmalı.
+       Kutuyu şeridin altından başlatmak, ortalamayı da oraya taşır. */
+    var kutu = document.getElementById("sahne-kutu");
+    if (kutu) { kutu.style.top = ustBoy + "px"; }
+  }
+
+  window.addEventListener("resize", olcekle);
+  window.addEventListener("orientationchange", olcekle);
+  document.addEventListener("fullscreenchange", function () {
+    setTimeout(olcekle, 60);
+  });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", olcekle);
+  } else { olcekle(); }
+  /* Yazı tipleri geç yüklenirse üst şeridin yüksekliği değişir. */
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(olcekle);
+  }
+})();
+
+/* ==================================================== aşama vurgulama
+   Omurga akış diyagramı (dokuz aşamalı harita) sunum boyunca
+   defalarca ekrana gelecek ve konuşmacı her seferinde başka bir
+   aşamayı işaret edecek. Slaytı dokuz kez kopyalamak yerine aynı
+   SVG'nin içindeki `asama-1 … asama-9` grupları tek tek
+   vurgulanıyor.
+
+   Kullanım: slaytın adres parçasına `#12.3` yazılırsa 12. slaytın
+   3. aşaması vurgulanır. Sağ/sol ok, vurgulanacak aşama kaldığı
+   sürece slayt değiştirmeden aşamalar arasında ilerler.
+
+   Vurgu yoksa (0) bütün aşamalar tam parlaklıkta durur — harita
+   bütün olarak görünür. */
+(function () {
+  var SINIF = "asama-sonuk";
+
+  function asamalar(slayt) {
+    if (!slayt) { return []; }
+    var svg = slayt.querySelector("svg");
+    if (!svg) { return []; }
+    var liste = [];
+    for (var i = 1; i <= 20; i++) {
+      var g = svg.querySelector("#asama-" + i);
+      if (!g) { break; }
+      liste.push(g);
+    }
+    return liste;
+  }
+
+  function vurgula(slayt, no) {
+    var liste = asamalar(slayt);
+    if (!liste.length) { return false; }
+    liste.forEach(function (g, i) {
+      // no === 0: hepsi açık. Aksi hâlde yalnız seçili olan açık.
+      if (no === 0 || i + 1 === no) { g.classList.remove(SINIF); }
+      else { g.classList.add(SINIF); }
+    });
+    return true;
+  }
+
+  window.atolyeAsama = {asamalar: asamalar, vurgula: vurgula};
+
+  /* Adres parçasındaki `.n` ekini okuyup uygular. */
+  function uygula() {
+    var p = (location.hash || "").replace("#", "").split(".");
+    var slayt = document.querySelector(".slayt.etkin");
+    vurgula(slayt, p.length > 1 ? parseInt(p[1], 10) || 0 : 0);
+  }
+  window.addEventListener("hashchange", uygula);
+  document.addEventListener("DOMContentLoaded", uygula);
+})();
+
+/* ===================================================== gece / gündüz
+   Seçim tarayıcıda saklanır: konuşmacı salonu görüp bir kez
+   seçsin, sunum boyunca ve yenilemede korunsun. */
+(function () {
+  var ANAHTAR = "atolye-mod";
+  var govde = document.body;
+
+  function uygula(mod) {
+    govde.classList.toggle("gunduz", mod === "gunduz");
+    var d = document.getElementById("modDugme");
+    if (d) {
+      // Simge, basıldığında NEYE geçileceğini gösterir.
+      d.textContent = mod === "gunduz" ? "☾" : "☀";
+      d.title = mod === "gunduz" ? "Gece moduna geç (G)"
+                                 : "Gündüz moduna geç (G)";
+    }
+  }
+
+  function simdiki() {
+    return govde.classList.contains("gunduz") ? "gunduz" : "gece";
+  }
+
+  function cevir() {
+    var yeni = simdiki() === "gunduz" ? "gece" : "gunduz";
+    localStorage.setItem(ANAHTAR, yeni);
+    uygula(yeni);
+  }
+
+  uygula(localStorage.getItem(ANAHTAR) || "gece");
+
+  var dugme = document.getElementById("modDugme");
+  if (dugme) { dugme.addEventListener("click", cevir); }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) { return; }
+    var hedef = e.target || {};
+    if (hedef.tagName === "INPUT" || hedef.tagName === "TEXTAREA") { return; }
+    if (e.key === "g" || e.key === "G") { cevir(); }
+  });
+})();
