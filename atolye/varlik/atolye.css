@@ -807,36 +807,17 @@ html, body { background: var(--zemin); color: var(--metin); }
 }
 
 /* ===================================================== gece / gündüz
-   Salonun ışığı sunumdan sunuma değişiyor: lambalar açıkken
-   projeksiyonun siyahı griye döner ve koyu zemin söner; karartılmış
-   salonda ise açık zemin gözü yorar. Konuşmacı ikisi arasında
-   geçebilmeli.
+   Salonun ışığı sunumdan sunuma değişir. Konuşmacı iki kabuk
+   arasında geçebilmeli: gece (koyu) ve gündüz (açık).
 
-   Görseller baskılanmış SVG'ler ve zeminleri karışık — 20'si koyu,
-   10'u açık. Her birinin ikinci bir sürümünü çizdirmek yerine
-   moda uymayanlar `invert` ile çevriliyor. `hue-rotate(180deg)`
-   renk tonunu geri döndürüyor; böylece kehribar kehribar,
-   turkuaz turkuaz kalıyor, yalnız açıklık tersine dönüyor.
-
-   Filtre SVG'ye değil SLAYDA uygulanıyor: slaydın zemini SVG'nin
-   zeminiyle eşitlendiği için rasterleştiricinin boyamadan bıraktığı
-   bant da aynı filtreden geçiyor ve görünmez kalıyor. */
-.slayt.gorsel-slayt {
-  transition: filter .18s ease;
-}
-
-/* Gece (varsayılan): açık zeminli görseller çevrilir. */
-body:not(.gunduz) .slayt.gorsel-slayt[data-zemin="acik"] {
-  filter: invert(1) hue-rotate(180deg);
-}
-
-/* Gündüz: kabuk açılır, koyu zeminli görseller çevrilir. */
-body.gunduz .slayt.gorsel-slayt[data-zemin="koyu"] {
-  filter: invert(1) hue-rotate(180deg);
-}
+   ÖNEMLİ: görsellerin kendisine DOKUNULMUYOR. Önce filtreyle
+   çevirmeyi denedim — renkler bozuluyordu. Her görsel yarışmayı
+   kazanıp jüri düzeltmesinden geçmiş hâliyle duruyor; mod yalnız
+   onların çevresindeki kabuğu değiştiriyor: tuvalin dışında kalan
+   çerçeve, üst şerit, kapak ve ızgara görünümü. */
 
 body.gunduz {
-  --zemin:          #FCFCFB;
+  --zemin:          #FFFFFF;
   --yuzey:          #F3F5F7;
   --yuzey-2:        #E8ECF0;
   --cizgi:          #DCE1E6;
@@ -847,6 +828,8 @@ body.gunduz {
   --lacivert-acik:  #35557F;
   background: var(--zemin); color: var(--metin);
 }
+body:not(.gunduz) { --zemin: #000000; }
+
 body.gunduz .ust { background: var(--zemin); }
 body.gunduz .ust .marka,
 body.gunduz .ust .bolum-ad,
@@ -862,21 +845,22 @@ body.gunduz .slayt.kapak .tanim { color: var(--metin-ikincil); }
 body.gunduz .kunye dt { color: var(--metin-soluk); }
 body.gunduz .kunye dd { color: var(--metin); }
 body.gunduz .kapak-motif { opacity: .10; }
-body.gunduz .genel-bakis { background: rgba(252, 252, 251, .97); }
+body.gunduz .genel-bakis { background: rgba(255, 255, 255, .97); }
 body.gunduz .gb-izgara .gb-oge { background: #fff; color: var(--metin); }
-body.gunduz .yardim { background: rgba(252, 252, 251, .95); }
+body.gunduz .yardim { background: rgba(255, 255, 255, .95); }
 body.gunduz .yardim .y-ic { background: #fff; color: var(--metin); }
 body.gunduz .ilerleme { background: var(--yuzey-2); }
 body.gunduz .ilerleme .dolu { background: var(--turkuaz); }
 
-/* Mod düğmesi */
 #modDugme { font-size: 1rem; }
 
-/* Fotoğraflar terslenmez. Filtre slaydın tamamına uygulandığı için
-   gömülü görüntüler de çevriliyordu — portre negatife dönüyordu.
-   Aynı filtre bir kez daha uygulanınca etki geri alınıyor: `invert`
-   kendi tersi, `hue-rotate(180deg)` iki kez uygulanınca tam tur. */
-body:not(.gunduz) .slayt.gorsel-slayt[data-zemin="acik"] image,
-body.gunduz .slayt.gorsel-slayt[data-zemin="koyu"] image {
-  filter: invert(1) hue-rotate(180deg);
-}
+/* ------------------------------------------------------- tam ekran
+   Perdeye yansıtılırken slayt bütün ekranı almalı. Üst şerit ve
+   ilerleme çubuğu gizleniyor; gezinme okları sönük durup imleç
+   üzerine gelince beliriyor. Ölçek hesabı üst şeridin yüksekliğini
+   düştüğü için, şerit gizlenince tuval bütün yüksekliği kullanır. */
+:fullscreen .ust,
+:fullscreen .ilerleme { display: none !important; }
+:fullscreen #sahne-kutu { top: 0 !important; }
+:fullscreen .gezinme { opacity: .12; transition: opacity .2s ease; }
+:fullscreen .gezinme:hover { opacity: 1; }
