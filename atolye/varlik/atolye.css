@@ -625,3 +625,48 @@ figure.qr figcaption {
     border-bottom: 1px solid var(--cizgi);
   }
 }
+
+/* ------------------------------------------------------- sunum kilidi
+   Sunum sunucuya özeldir; kilit açılana kadar slaytlar, gezinme ve
+   üst şerit görünmez. `body.kilitli` bunları kapatır, kapı kalkınca
+   sınıf da kalkar ve sunum olağan hâline döner. */
+body.kilitli > *:not(.kapi) { display: none !important; }
+
+.kapi {
+  position: fixed; inset: 0; z-index: 9999;
+  display: grid; place-items: center;
+  background: var(--lacivert);
+  color: #fff;
+  font-family: var(--arayuz);
+  padding: 6vh 6vw;
+}
+.kapi-ic {
+  width: min(32rem, 100%);
+  text-align: center;
+}
+.kapi h1 {
+  font-size: clamp(1.6rem, 3.4vw, 2.6rem);
+  margin: 0 0 .5em; font-weight: 700; letter-spacing: -.01em;
+}
+.kapi p {
+  font-size: clamp(.95rem, 1.5vw, 1.15rem);
+  line-height: 1.5; margin: 0 0 1.6em; color: #C9D6E6;
+}
+.kapi input {
+  width: 100%; padding: .85em 1em; font-size: 1.15rem;
+  font-family: var(--arayuz);
+  border: 2px solid #4A6B96; border-radius: .4rem;
+  background: #16293F; color: #fff; text-align: center;
+  letter-spacing: .12em;
+}
+.kapi input:focus { outline: none; border-color: #7FB4D8; }
+.kapi button {
+  margin-top: 1rem; width: 100%; padding: .8em 1em;
+  font-size: 1.1rem; font-family: var(--arayuz); font-weight: 700;
+  border: 0; border-radius: .4rem; cursor: pointer;
+  background: #7FB4D8; color: var(--lacivert);
+}
+.kapi button:hover { background: #9BC8E6; }
+.kapi .kapi-hata {
+  margin: 1rem 0 0; color: #F0A8B0; font-size: 1rem;
+}

@@ -6,10 +6,68 @@
 <title>Akademide Üretken Yapay Zekâ — uygulamalı atölye</title>
 <meta name="description" content="Araştırma sorusunun kurulmasından hakem cevabına kadar araştırma sürecinde üretken yapay zekâ kullanımı. Uygulamalı atölye.">
 <link rel="stylesheet" href="varlik/yazitipi.css">
-<link rel="stylesheet" href="varlik/atolye.css?v=fe009ba98a">
+<link rel="stylesheet" href="varlik/atolye.css?v=96f61358a1">
 <link rel="icon" href="varlik/simge.svg" type="image/svg+xml">
 </head>
 <body>
+<div class="kapi" id="kapi">
+  <form class="kapi-ic" id="kapiForm">
+    <h1>Sunum kilidi</h1>
+    <p>Bu sunum sunucuya özeldir. Devam etmek için erişim sözcüğünü girin.</p>
+    <input type="password" id="kapiSoz" autocomplete="current-password"
+           aria-label="Erişim sözcüğü" autofocus>
+    <button type="submit">Aç</button>
+    <p class="kapi-hata" id="kapiHata" hidden>Erişim sözcüğü yanlış.</p>
+  </form>
+</div>
+<script>
+/* Sunum kilidi.
+
+   Bu, sunum sırasında salondaki ya da siteye rastlayan birinin
+   slaytları açmasını engeller. Gerçek bir sunucu doğrulaması
+   DEĞİLDİR: sayfa statik olarak yayımlandığı için kaynağı herkes
+   okuyabilir. Parola açık yazılmaz, SHA-256 özeti tutulur; böylece
+   kaynağa bakan parolayı doğrudan görmez.
+
+   Açılan oturum tarayıcıda saklanır, sunum sırasında yenileme
+   parolayı yeniden sormaz. */
+(function () {
+  var OZET = "da2888fa1234e7539e0e3833e3f6a6dd9935e4201e4b834dec8cbac842b188c2";
+  var ANAHTAR = "atolye-kilit";
+  var kapi = document.getElementById("kapi");
+
+  function ac() {
+    kapi.remove();
+    document.body.classList.remove("kilitli");
+    window.dispatchEvent(new Event("hashchange"));
+  }
+
+  function ozetle(s) {
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))
+      .then(function (b) {
+        return Array.prototype.map.call(new Uint8Array(b), function (x) {
+          return x.toString(16).padStart(2, "0");
+        }).join("");
+      });
+  }
+
+  if (localStorage.getItem(ANAHTAR) === OZET) { ac(); return; }
+  document.body.classList.add("kilitli");
+
+  document.getElementById("kapiForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var alan = document.getElementById("kapiSoz");
+    ozetle(alan.value.trim()).then(function (o) {
+      if (o === OZET) { localStorage.setItem(ANAHTAR, OZET); ac(); }
+      else {
+        document.getElementById("kapiHata").hidden = false;
+        alan.value = ""; alan.focus();
+      }
+    });
+  });
+})();
+</script>
+
 <div class="ilerleme"><div class="dolu" id="ilerleme"></div></div>
 
 <header class="ust">
